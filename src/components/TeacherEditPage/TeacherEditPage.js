@@ -6,7 +6,11 @@ import { db } from "../../firebase";
 import domains from "../../data/domains";
 import sections from "../../data/sections";
 import levels from "../../data/levels";
-import { TrueFalseExerciseForm } from "../ExerciseForms";
+import {
+  TrueFalseExerciseForm,
+  FillBlanksExerciseForm,
+  DropdownExerciseForm,
+} from "../ExerciseForms";
 
 import "./TeacherEditPage.css";
 
@@ -356,6 +360,32 @@ const TeacherEditPage = () => {
             {editingItemIndex === index && test.type === "true-false" && (
               <div className="teacher-edit-inline-form">
                 <TrueFalseExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "fill-blanks" && (
+              <div className="teacher-edit-inline-form">
+                <FillBlanksExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "dropdown" && (
+              <div className="teacher-edit-inline-form">
+                <DropdownExerciseForm
                   initialData={item}
                   submitLabel="Salvează modificările"
                   onSaveItem={(updatedItem) =>

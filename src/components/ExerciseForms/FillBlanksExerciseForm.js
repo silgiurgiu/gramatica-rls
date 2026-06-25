@@ -1,19 +1,29 @@
 import React, { useEffect, useState } from "react";
 import "./ExerciseForms.css";
 
-const FillBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [beforeText, setBeforeText] = useState("");
-  const [afterText, setAfterText] = useState("");
-  const [correctAnswers, setCorrectAnswers] = useState("");
+const FillBlanksExerciseForm = ({
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
+  const [beforeText, setBeforeText] = useState(initialData?.beforeText || "");
+  const [afterText, setAfterText] = useState(initialData?.afterText || "");
+  const [correctAnswers, setCorrectAnswers] = useState(
+    initialData?.correctAnswers?.join(", ") || "",
+  );
 
-  const isDirty = beforeText || afterText || correctAnswers;
+  const isDirty =
+    beforeText !== (initialData?.beforeText || "") ||
+    afterText !== (initialData?.afterText || "") ||
+    correctAnswers !== (initialData?.correctAnswers?.join(", ") || "");
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
 
   const handleSave = () => {
-    if (!beforeText || !afterText || !correctAnswers) {
+    if (!beforeText.trim() || !afterText.trim() || !correctAnswers.trim()) {
       alert("Completează toate câmpurile exercițiului.");
       return;
     }
@@ -29,19 +39,23 @@ const FillBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
     }
 
     onSaveItem({
-      beforeText,
-      afterText,
+      beforeText: beforeText.trim(),
+      afterText: afterText.trim(),
       correctAnswers: correctAnswersArray,
     });
 
-    setBeforeText("");
-    setAfterText("");
-    setCorrectAnswers("");
+    if (!initialData) {
+      setBeforeText("");
+      setAfterText("");
+      setCorrectAnswers("");
+    }
   };
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData ? "Editează exercițiul" : "Adaugă exercițiu în test"}
+      </h4>
 
       <label>Text înainte de spațiul liber</label>
       <input
@@ -75,7 +89,7 @@ const FillBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         </p>
       </div>
 
-      <button onClick={handleSave}>Salvează exercițiul</button>
+      <button onClick={handleSave}>{submitLabel}</button>
     </div>
   );
 };

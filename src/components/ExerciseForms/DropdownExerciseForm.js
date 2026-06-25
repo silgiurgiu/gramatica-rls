@@ -1,20 +1,38 @@
 import React, { useEffect, useState } from "react";
 import "./ExerciseForms.css";
 
-const DropdownExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [beforeText, setBeforeText] = useState("");
-  const [afterText, setAfterText] = useState("");
-  const [options, setOptions] = useState("");
-  const [correctAnswer, setCorrectAnswer] = useState("");
+const DropdownExerciseForm = ({
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
+  const [beforeText, setBeforeText] = useState(initialData?.beforeText || "");
+  const [afterText, setAfterText] = useState(initialData?.afterText || "");
+  const [options, setOptions] = useState(
+    initialData?.options?.join(", ") || "",
+  );
+  const [correctAnswer, setCorrectAnswer] = useState(
+    initialData?.correctAnswer || "",
+  );
 
-  const isDirty = beforeText || afterText || options || correctAnswer;
+  const isDirty =
+    beforeText !== (initialData?.beforeText || "") ||
+    afterText !== (initialData?.afterText || "") ||
+    options !== (initialData?.options?.join(", ") || "") ||
+    correctAnswer !== (initialData?.correctAnswer || "");
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
 
   const handleSave = () => {
-    if (!beforeText || !afterText || !options || !correctAnswer) {
+    if (
+      !beforeText.trim() ||
+      !afterText.trim() ||
+      !options.trim() ||
+      !correctAnswer.trim()
+    ) {
       alert("Completează toate câmpurile exercițiului.");
       return;
     }
@@ -35,28 +53,32 @@ const DropdownExerciseForm = ({ onSaveItem, onDirtyChange }) => {
     }
 
     onSaveItem({
-      beforeText,
-      afterText,
+      beforeText: beforeText.trim(),
+      afterText: afterText.trim(),
       options: optionsArray,
       correctAnswer: correctAnswer.trim(),
     });
 
-    setBeforeText("");
-    setAfterText("");
-    setOptions("");
-    setCorrectAnswer("");
+    if (!initialData) {
+      setBeforeText("");
+      setAfterText("");
+      setOptions("");
+      setCorrectAnswer("");
+    }
   };
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData ? "Editează exercițiul" : "Adaugă exercițiu în test"}
+      </h4>
 
       <label>Text înainte de dropdown</label>
       <input
         type="text"
         value={beforeText}
         onChange={(e) => setBeforeText(e.target.value)}
-        placeholder="Ex: Azi noi"
+        placeholder="Ex: Eu"
       />
 
       <label>Text după dropdown</label>
@@ -64,7 +86,7 @@ const DropdownExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         type="text"
         value={afterText}
         onChange={(e) => setAfterText(e.target.value)}
-        placeholder="Ex: ciocolată."
+        placeholder="Ex: la școală."
       />
 
       <label>Variante de răspuns, separate prin virgulă</label>
@@ -72,7 +94,7 @@ const DropdownExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         type="text"
         value={options}
         onChange={(e) => setOptions(e.target.value)}
-        placeholder="Ex: mănânci, mâncăm, vor mânca"
+        placeholder="Ex: merg, merge, mergem"
       />
 
       <label>Răspuns corect</label>
@@ -80,21 +102,10 @@ const DropdownExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         type="text"
         value={correctAnswer}
         onChange={(e) => setCorrectAnswer(e.target.value)}
-        placeholder="Ex: mâncăm"
+        placeholder="Ex: merg"
       />
 
-      <div className="exercise-preview">
-        <strong>Previzualizare:</strong>
-        <p>
-          {beforeText || "..."}{" "}
-          <select disabled>
-            <option>{correctAnswer || "răspuns"}</option>
-          </select>{" "}
-          {afterText || "..."}
-        </p>
-      </div>
-
-      <button onClick={handleSave}>Salvează exercițiul</button>
+      <button onClick={handleSave}>{submitLabel}</button>
     </div>
   );
 };
