@@ -1,0 +1,155 @@
+.exercise-form {
+  margin-top: 24px;
+
+  padding: 24px;
+
+  background: #dfe7f1;
+
+  border: 1px solid #c2cfdd;
+
+  border-radius: 18px;
+
+  box-shadow: 0 6px 18px rgba(63, 82, 101, 0.08);
+}
+
+.exercise-form h4 {
+  margin-bottom: 20px;
+
+  color: #415468;
+
+  font-weight: 800;
+}
+
+.exercise-form label {
+  display: block;
+
+  margin-top: 14px;
+  margin-bottom: 6px;
+
+  font-weight: 700;
+
+  color: #415468;
+}
+
+.exercise-form input,
+.exercise-form select,
+.exercise-form textarea {
+  width: 100%;
+  max-width: 620px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #bfcddb;
+
+  border-radius: 8px;
+
+  background: white;
+}
+
+.exercise-form input:focus,
+.exercise-form textarea:focus,
+.exercise-form select:focus {
+  outline: none;
+  border-color: #8ca0b5;
+}
+
+.exercise-preview {
+  margin-top: 22px;
+
+  padding: 16px;
+
+  border-radius: 12px;
+
+  background: #eef3f7;
+
+  color: #415468;
+
+  border: 1px solid #c9d6e6;
+}
+
+.exercise-form button {
+  margin-top: 20px;
+
+  padding: 10px 18px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: #5b6f86;
+
+  color: white;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.exercise-form button:hover {
+  background: #4c6076;
+}
+.exercise-preview {
+  margin: 18px 0;
+  padding: 14px;
+  background: #f5efe5;
+  border-radius: 10px;
+  border: 1px solid #ddd0b8;
+}
+
+.exercise-preview p {
+  margin: 8px 0 0;
+}
+
+.exercise-preview input {
+  width: 120px;
+  padding: 6px;
+  border: 1px solid #cdbb9c;
+  border-radius: 6px;
+  background: white;
+}
+.marked-word-editor {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #c2cfdd;
+  border-radius: 12px;
+  background: #eef3f7;
+}
+
+.text-transform-preview-box {
+  display: inline-block;
+  margin: 0 5px;
+  padding: 4px 9px;
+  border: 1px solid #8b6b4c;
+  border-radius: 8px;
+  background: #fffaf2;
+  font-weight: 800;
+}
+.text-marking-area {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #c2cfdd;
+  border-radius: 12px;
+  background: #fffaf2;
+  line-height: 2;
+  white-space: pre-wrap;
+}
+
+.marked-text-target {
+  display: inline-block;
+  margin: 0 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #f2e7d3;
+  border: 1px solid #8b6b4c;
+  font-weight: 800;
+}
+
+.marked-word-editor {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #c2cfdd;
+  border-radius: 12px;
+  background: #eef3f7;
+}

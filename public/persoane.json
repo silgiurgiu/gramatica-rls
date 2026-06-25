@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "foto": "1",
+    "nume": "Andrei",
+    "varsta": "5",
+    "ocupatie": "curios",
+    "email": "curios"
+  },
+  {
+    "id": 2,
+    "foto": "2",
+    "nume": "Ana",
+    "varsta": "70",
+    "ocupatie": "pensionar[",
+    "email": "curios"
+  },
+  {
+    "id": 3,
+    "foto": "3",
+    "nume": "Dorel",
+    "varsta": "20",
+    "ocupatie": "student",
+    "email": "curios"
+  }
+]

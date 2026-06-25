@@ -1,0 +1,45 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap");
+
+body {
+  font-family: "Nunito", sans-serif;
+  margin: 0;
+  font-size: 1em; /* Mărimea implicită a fontului */
+}
+
+.page-container {
+  margin-top: 5px; /* Margine albă de 5p între marginea superioară a ecranului și header */
+}
+
+.custom-header {
+  text-align: center;
+  padding: 15px 10px 25px 10px;
+}
+
+.home-logo {
+  text-decoration: none;
+
+  font-family: "Nunito", sans-serif;
+
+  font-size: 2.8rem;
+  font-weight: 900;
+
+  color: #4b3928;
+
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+
+  transition: all 0.2s ease;
+}
+
+.home-logo:hover {
+  color: #6a5238;
+}
+
+.header-text {
+  font-size: 40px; /* Mărimea fontului de 40p */
+  text-align: center; /* Centrarea textului */
+}
+
+.content {
+  margin-top: 10px; /* Margine albă de 10p între header și restul paginii */
+}
