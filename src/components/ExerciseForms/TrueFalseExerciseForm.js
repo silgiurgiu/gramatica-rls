@@ -1,34 +1,47 @@
 import React, { useEffect, useState } from "react";
 import "./ExerciseForms.css";
 
-const TrueFalseExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [statement, setStatement] = useState("");
-  const [correctAnswer, setCorrectAnswer] = useState("");
+const TrueFalseExerciseForm = ({
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
+  const [statement, setStatement] = useState(initialData?.statement || "");
+  const [correctAnswer, setCorrectAnswer] = useState(
+    initialData?.correctAnswer || "",
+  );
 
-  const isDirty = statement || correctAnswer;
+  const isDirty =
+    statement !== (initialData?.statement || "") ||
+    correctAnswer !== (initialData?.correctAnswer || "");
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
 
   const handleSave = () => {
-    if (!statement || !correctAnswer) {
+    if (!statement.trim() || !correctAnswer) {
       alert("Completează enunțul și răspunsul corect.");
       return;
     }
 
     onSaveItem({
-      statement,
+      statement: statement.trim(),
       correctAnswer,
     });
 
-    setStatement("");
-    setCorrectAnswer("");
+    if (!initialData) {
+      setStatement("");
+      setCorrectAnswer("");
+    }
   };
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData ? "Editează exercițiul" : "Adaugă exercițiu în test"}
+      </h4>
 
       <label>Enunț</label>
       <textarea
@@ -50,7 +63,7 @@ const TrueFalseExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         <option value="false">Fals</option>
       </select>
 
-      <button onClick={handleSave}>Salvează exercițiul</button>
+      <button onClick={handleSave}>{submitLabel}</button>
     </div>
   );
 };

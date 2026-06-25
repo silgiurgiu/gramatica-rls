@@ -6,6 +6,7 @@ import { db } from "../../firebase";
 import domains from "../../data/domains";
 import sections from "../../data/sections";
 import levels from "../../data/levels";
+import { TrueFalseExerciseForm } from "../ExerciseForms";
 
 import "./TeacherEditPage.css";
 
@@ -16,6 +17,8 @@ const TeacherEditPage = () => {
   const [test, setTest] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [editingItemIndex, setEditingItemIndex] = useState(null);
+  const [isEditingItemDirty, setIsEditingItemDirty] = useState(false);
 
   const selectedDomainData = domains.find(
     (domain) => domain.id === test?.domain,
@@ -143,7 +146,17 @@ const TeacherEditPage = () => {
       setIsSaving(false);
     }
   };
+  const handleUpdateItem = (indexToUpdate, updatedItem) => {
+    setTest((prev) => ({
+      ...prev,
+      items: prev.items.map((item, index) =>
+        index === indexToUpdate ? updatedItem : item,
+      ),
+    }));
 
+    setEditingItemIndex(null);
+    setIsEditingItemDirty(false);
+  };
   const renderItemPreview = (item, index) => {
     if (test.type === "dropdown" || test.type === "fill-blanks") {
       return (
@@ -321,19 +334,37 @@ const TeacherEditPage = () => {
 
         {test.items?.map((item, index) => (
           <div key={index} className="teacher-edit-item">
-            <div>
-              <strong>{index + 1}.</strong> {renderItemPreview(item, index)}
+            <div className="teacher-edit-item-top">
+              <div>
+                <strong>{index + 1}.</strong> {renderItemPreview(item, index)}
+              </div>
+
+              <div className="teacher-edit-item-actions">
+                <button
+                  type="button"
+                  onClick={() => setEditingItemIndex(index)}
+                >
+                  Editează
+                </button>
+
+                <button type="button" onClick={() => handleDeleteItem(index)}>
+                  Șterge
+                </button>
+              </div>
             </div>
 
-            <div className="teacher-edit-item-actions">
-              <button type="button" disabled>
-                Editează
-              </button>
-
-              <button type="button" onClick={() => handleDeleteItem(index)}>
-                Șterge
-              </button>
-            </div>
+            {editingItemIndex === index && test.type === "true-false" && (
+              <div className="teacher-edit-inline-form">
+                <TrueFalseExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
           </div>
         ))}
       </div>

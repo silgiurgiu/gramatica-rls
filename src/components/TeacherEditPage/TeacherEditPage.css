@@ -96,14 +96,18 @@
   background: #fffaf2;
   color: #4b3928;
   font-weight: 700;
+
   display: flex;
   justify-content: space-between;
+  align-items: flex-start; /* <-- foarte important */
   gap: 16px;
 }
 
 .teacher-edit-item-actions {
   display: flex;
   gap: 8px;
+  align-items: flex-start;
+  flex-shrink: 0;
 }
 
 .teacher-edit-item-actions button:last-child {
@@ -115,4 +119,22 @@
   margin: 32px auto;
   color: #3f5265;
   font-weight: 800;
+}
+.teacher-edit-item-actions button {
+  height: 42px;
+  min-width: 92px;
+}
+.teacher-edit-item {
+  display: block;
+}
+
+.teacher-edit-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.teacher-edit-inline-form {
+  margin-top: 14px;
 }
