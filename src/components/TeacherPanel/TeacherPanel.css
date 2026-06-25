@@ -205,3 +205,24 @@
   color: #4b5f73;
   line-height: 1.4;
 }
+.teacher-title-row {
+  max-width: 950px;
+  margin: 0 auto 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.published-tests-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #5b6f86;
+  color: white;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.published-tests-button:hover {
+  background: #4c6076;
+}

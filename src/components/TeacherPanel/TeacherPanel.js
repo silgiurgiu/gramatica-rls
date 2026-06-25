@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./TeacherPanel.css";
+import { useNavigate } from "react-router-dom";
 
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -23,6 +24,7 @@ import {
 import MediaUpload from "../MediaUpload";
 
 const TeacherPanel = () => {
+  const navigate = useNavigate();
   const [testTitle, setTestTitle] = useState("");
   const [requirement, setRequirement] = useState("");
   const [selectedDomain, setSelectedDomain] = useState("");
@@ -212,7 +214,17 @@ const TeacherPanel = () => {
 
   return (
     <div className="teacher-panel">
-      <h1 className="teacher-title">Creează un test</h1>
+      <div className="teacher-title-row">
+        <h1 className="teacher-title">Test nou</h1>
+
+        <button
+          type="button"
+          className="published-tests-button"
+          onClick={() => navigate("/gram/profesor/teste")}
+        >
+          Teste publicate
+        </button>
+      </div>
 
       <div className="teacher-form-card">
         <div className="form-group full-width">

@@ -1,0 +1,77 @@
+.teacher-tests-page {
+  padding: 32px;
+}
+
+.teacher-tests-header {
+  max-width: 950px;
+  margin: 0 auto 26px;
+  display: grid;
+  grid-template-columns: 140px 1fr 140px;
+  align-items: center;
+}
+
+.teacher-tests-header h1 {
+  margin: 0;
+  text-align: center;
+  color: #3f5265;
+  font-weight: 900;
+}
+
+.teacher-back-button {
+  justify-self: start;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #5b6f86;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.teacher-back-button:hover {
+  background: #4c6076;
+}
+
+.teacher-tests-message {
+  max-width: 950px;
+  margin: 0 auto;
+  color: #3f5265;
+  font-weight: 800;
+}
+
+.teacher-tests-list {
+  max-width: 950px;
+  margin: 0 auto;
+}
+
+.teacher-test-row {
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 10px;
+  padding: 12px 18px;
+  border: 1px solid #d9c8a9;
+  border-radius: 14px;
+  background: #fffaf2;
+  color: #4b3928;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.teacher-test-row:hover {
+  background: #f2e7d3;
+  transform: translateY(-1px);
+}
+
+.teacher-test-title {
+  font-weight: 900;
+}
+
+.teacher-test-levels {
+  font-weight: 800;
+  color: #5b6f86;
+  white-space: nowrap;
+}
