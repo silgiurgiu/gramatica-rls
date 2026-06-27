@@ -226,3 +226,78 @@
 .published-tests-button:hover {
   background: #4c6076;
 }
+.teacher-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.teacher-user {
+  margin-top: 6px;
+  color: #607080;
+  font-size: 0.95rem;
+}
+
+.teacher-logout-button {
+  padding: 8px 18px;
+  border: 1px solid #bcc9d8;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.teacher-logout-button:hover {
+  background: #eef3f7;
+}
+.teacher-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.reading-text-section {
+  margin-top: 14px;
+}
+
+.add-reading-text-button {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 9px;
+  background: #5b6f86;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-reading-text-button:hover {
+  background: #4e6176;
+}
+
+.reading-text-box {
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #bed2e2;
+  border-radius: 16px;
+  background: #dfeaf2;
+}
+
+.reading-text-box label {
+  display: block;
+  margin-bottom: 8px;
+  color: #2f4b63;
+  font-weight: 800;
+}
+
+.reading-text-box textarea {
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid #b8cad9;
+  border-radius: 10px;
+  background: #ffffff;
+  line-height: 1.55;
+}

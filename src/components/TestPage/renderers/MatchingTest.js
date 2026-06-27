@@ -7,7 +7,6 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   verticalListSortingStrategy,
   useSortable,
@@ -68,7 +67,17 @@ const MatchingTest = ({ test }) => {
     const oldIndex = rightItems.findIndex((item) => item.id === active.id);
     const newIndex = rightItems.findIndex((item) => item.id === over.id);
 
-    setRightItems(arrayMove(rightItems, oldIndex, newIndex));
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    setRightItems((prevItems) => {
+      const updatedItems = [...prevItems];
+
+      const movedItem = updatedItems[oldIndex];
+      updatedItems[oldIndex] = updatedItems[newIndex];
+      updatedItems[newIndex] = movedItem;
+
+      return updatedItems;
+    });
   };
 
   const score = test.items.filter(
@@ -82,61 +91,69 @@ const MatchingTest = ({ test }) => {
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
-        <div className="matching-mirror">
-          <div className="matching-header">Coloana A</div>
-          <div className="matching-header">Coloana B</div>
+        <SortableContext
+          items={rightItems.map((item) => item.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="matching-mirror">
+            <div className="matching-header">Coloana A</div>
+            <div className="matching-header">Coloana B</div>
 
-          <div className="matching-left-list">
-            {test.items.map((item, index) => (
-              <div key={index} className="matching-cell">
-                <strong>{index + 1}.</strong>
+            {test.items.map((item, index) => {
+              const rightItem = rightItems[index];
+              const isCorrect = rightItem?.id === String(index);
+              const correctAnswer = test.items[index]?.rightText;
 
-                <div className="matching-content">
-                  {item.leftType === "text" && <span>{item.leftText}</span>}
+              return (
+                <React.Fragment key={index}>
+                  <div className="matching-cell">
+                    <strong>{index + 1}.</strong>
 
-                  {item.leftType === "image" && item.leftImage && (
-                    <img
-                      src={item.leftImage.url}
-                      alt={item.leftImage.name}
-                      className="matching-student-image"
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+                    <div className="matching-content">
+                      {item.leftType === "text" && <span>{item.leftText}</span>}
 
-          <SortableContext
-            items={rightItems.map((item) => item.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="matching-right-list">
-              {rightItems.map((item, index) => {
-                const isCorrect = item.id === String(index);
+                      {item.leftType === "image" && item.leftImage && (
+                        <img
+                          src={item.leftImage.url}
+                          alt={item.leftImage.name}
+                          className="matching-student-image"
+                        />
+                      )}
+                    </div>
+                  </div>
 
-                return (
-                  <div key={item.id} className="matching-right-row">
-                    <SortableRightItem item={item} showResults={showResults} />
+                  <div className="matching-right-row">
+                    {rightItem && (
+                      <SortableRightItem
+                        item={rightItem}
+                        showResults={showResults}
+                      />
+                    )}
 
                     {showResults && (
-                      <p className={isCorrect ? "correct" : "incorrect"}>
-                        {isCorrect
-                          ? "✔ Corect"
-                          : `✘ Corect: ${
-                              test.items[Number(item.id)].rightText
-                            }`}
-                      </p>
+                      <span
+                        className={
+                          isCorrect
+                            ? "matching-feedback correct"
+                            : "matching-feedback incorrect"
+                        }
+                      >
+                        {isCorrect ? "✔ Corect" : `✘ Corect: ${correctAnswer}`}
+                      </span>
                     )}
                   </div>
-                );
-              })}
-            </div>
-          </SortableContext>
-        </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </SortableContext>
       </DndContext>
 
       {!showResults && (
-        <button className="check-button" onClick={() => setShowResults(true)}>
+        <button
+          className="check-button matching-check-button"
+          onClick={() => setShowResults(true)}
+        >
           Verifică răspunsurile
         </button>
       )}

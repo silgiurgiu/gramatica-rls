@@ -7,12 +7,28 @@ const splitWords = (text) => {
   return text.trim().split(/\s+/).filter(Boolean);
 };
 
-const OrderingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [mainSentence, setMainSentence] = useState("");
-  const [alternativeAnswers, setAlternativeAnswers] = useState([""]);
+const OrderingExerciseForm = ({
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
+  const [mainSentence, setMainSentence] = useState(initialData?.sentence || "");
+
+  const [alternativeAnswers, setAlternativeAnswers] = useState(
+    initialData?.correctAnswers?.length > 1
+      ? initialData.correctAnswers.slice(1)
+      : [""],
+  );
 
   const isDirty =
-    mainSentence || alternativeAnswers.some((answer) => answer.trim() !== "");
+    mainSentence !== (initialData?.sentence || "") ||
+    JSON.stringify(alternativeAnswers) !==
+      JSON.stringify(
+        initialData?.correctAnswers?.length > 1
+          ? initialData.correctAnswers.slice(1)
+          : [""],
+      );
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
@@ -62,14 +78,16 @@ const OrderingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
     onSaveItem({
       sentence: mainSentence.trim(),
       words: mainWords.map((word, index) => ({
-        id: `word-${Date.now()}-${index}`,
+        id: initialData?.words?.[index]?.id || `word-${Date.now()}-${index}`,
         text: word,
       })),
       correctAnswers,
     });
 
-    setMainSentence("");
-    setAlternativeAnswers([""]);
+    if (!initialData) {
+      setMainSentence("");
+      setAlternativeAnswers([""]);
+    }
   };
 
   const canAddAlternative =
@@ -78,7 +96,9 @@ const OrderingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData ? "Editează exercițiul" : "Adaugă exercițiu în test"}
+      </h4>
 
       <label>Propoziția corectă</label>
       <textarea
@@ -120,7 +140,7 @@ const OrderingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
         </p>
       </div>
 
-      <button onClick={handleSave}>Salvează exercițiul</button>
+      <button onClick={handleSave}>{submitLabel}</button>
     </div>
   );
 };

@@ -1,18 +1,103 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./ExerciseForms.css";
 
-const TextTransformExerciseForm = ({ onSaveItem, onDirtyChange }) => {
+const buildSegmentsFromInitialData = (initialData) => {
+  if (!initialData) return [];
+
+  const textParts = initialData.textParts || [];
+  const targets = initialData.targets || [];
+  const segments = [];
+
+  textParts.forEach((part, index) => {
+    if (part) {
+      segments.push({
+        type: "text",
+        text: part,
+      });
+    }
+
+    if (index < targets.length) {
+      segments.push({
+        type: "target",
+        prompt: targets[index].prompt || "",
+        correctAnswer: targets[index].correctAnswers?.[0] || "",
+      });
+    }
+  });
+
+  return segments;
+};
+
+const buildItemFromSegments = (segments) => {
+  const targets = segments.filter((segment) => segment.type === "target");
+
+  if (targets.length < 5 || targets.length > 30) {
+    return null;
+  }
+
+  if (targets.some((target) => !target.prompt.trim())) {
+    return null;
+  }
+
+  const textParts = [];
+  const cleanTargets = [];
+
+  segments.forEach((segment) => {
+    if (segment.type === "text") {
+      if (textParts.length === cleanTargets.length) {
+        textParts.push(segment.text);
+      } else {
+        textParts[textParts.length - 1] += segment.text;
+      }
+    }
+
+    if (segment.type === "target") {
+      cleanTargets.push({
+        prompt: segment.prompt.trim(),
+        correctAnswers: [segment.correctAnswer.trim()],
+      });
+
+      textParts.push("");
+    }
+  });
+
+  return {
+    textParts,
+    targets: cleanTargets,
+  };
+};
+
+const TextTransformExerciseForm = ({
+  onSaveItem,
+  onItemChange,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
   const editorRef = useRef(null);
 
-  const [sourceText, setSourceText] = useState("");
-  const [segments, setSegments] = useState([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const initialSegments = buildSegmentsFromInitialData(initialData);
 
-  const isDirty = sourceText || segments.length > 0;
+  const [sourceText, setSourceText] = useState("");
+  const [segments, setSegments] = useState(initialSegments);
+  const [isLoaded, setIsLoaded] = useState(Boolean(initialData));
+
+  const isAutoMode = typeof onItemChange === "function";
+
+  const isDirty = initialData
+    ? JSON.stringify(segments) !== JSON.stringify(initialSegments)
+    : sourceText || segments.length > 0;
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    if (!isAutoMode) return;
+
+    const item = buildItemFromSegments(segments);
+    onItemChange(item);
+  }, [segments, isAutoMode, onItemChange]);
 
   const loadText = () => {
     if (!sourceText.trim()) {
@@ -114,7 +199,6 @@ const TextTransformExerciseForm = ({ onSaveItem, onDirtyChange }) => {
 
   const removeTarget = (targetNumber) => {
     let currentTarget = -1;
-
     const updated = [];
 
     segments.forEach((segment) => {
@@ -139,62 +223,55 @@ const TextTransformExerciseForm = ({ onSaveItem, onDirtyChange }) => {
   };
 
   const handleSave = () => {
-    const targets = segments.filter((segment) => segment.type === "target");
+    const item = buildItemFromSegments(segments);
 
-    if (targets.length < 5) {
-      alert("Acest tip de test trebuie să aibă minimum 5 elemente marcate.");
-      return;
-    }
+    if (!item) {
+      const targets = segments.filter((segment) => segment.type === "target");
 
-    if (targets.length > 30) {
-      alert("Acest tip de test poate avea maximum 30 de elemente marcate.");
-      return;
-    }
-
-    for (let i = 0; i < targets.length; i++) {
-      if (!targets[i].prompt.trim()) {
-        alert(`Completează indicația pentru elementul marcat ${i + 1}.`);
+      if (targets.length < 5) {
+        alert("Acest tip de test trebuie să aibă minimum 5 elemente marcate.");
         return;
       }
+
+      if (targets.length > 30) {
+        alert("Acest tip de test poate avea maximum 30 de elemente marcate.");
+        return;
+      }
+
+      const missingPromptIndex = targets.findIndex(
+        (target) => !target.prompt.trim(),
+      );
+
+      if (missingPromptIndex !== -1) {
+        alert(
+          `Completează indicația pentru elementul marcat ${
+            missingPromptIndex + 1
+          }.`,
+        );
+        return;
+      }
+
+      return;
     }
 
-    const textParts = [];
-    const cleanTargets = [];
+    onSaveItem(item);
 
-    segments.forEach((segment) => {
-      if (segment.type === "text") {
-        if (textParts.length === cleanTargets.length) {
-          textParts.push(segment.text);
-        } else {
-          textParts[textParts.length - 1] += segment.text;
-        }
-      }
-
-      if (segment.type === "target") {
-        cleanTargets.push({
-          prompt: segment.prompt.trim(),
-          correctAnswers: [segment.correctAnswer.trim()],
-        });
-
-        textParts.push("");
-      }
-    });
-
-    onSaveItem({
-      textParts,
-      targets: cleanTargets,
-    });
-
-    setSourceText("");
-    setSegments([]);
-    setIsLoaded(false);
+    if (!initialData) {
+      setSourceText("");
+      setSegments([]);
+      setIsLoaded(false);
+    }
   };
 
   let targetIndex = -1;
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData
+          ? "Editează exercițiul unic"
+          : "Configurează exercițiul unic"}
+      </h4>
 
       {!isLoaded && (
         <>
@@ -270,7 +347,7 @@ const TextTransformExerciseForm = ({ onSaveItem, onDirtyChange }) => {
               </div>
             ))}
 
-          <button onClick={handleSave}>Salvează exercițiul</button>
+          {!isAutoMode && <button onClick={handleSave}>{submitLabel}</button>}
         </>
       )}
     </div>

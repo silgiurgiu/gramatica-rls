@@ -1,9 +1,17 @@
 import React, { useEffect, useState } from "react";
 import "./ExerciseForms.css";
 
-const DragToBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [textWithBlanks, setTextWithBlanks] = useState("");
-  const [answers, setAnswers] = useState([]);
+const DragToBlanksExerciseForm = ({
+  onItemChange,
+  onDirtyChange,
+  initialData = null,
+}) => {
+  const [textWithBlanks, setTextWithBlanks] = useState(
+    initialData?.textWithBlanks || "",
+  );
+  const [answers, setAnswers] = useState(
+    initialData?.blanks?.map((blank) => blank.correctAnswer) || [],
+  );
 
   const blankCount = (textWithBlanks.match(/___/g) || []).length;
 
@@ -19,36 +27,22 @@ const DragToBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
     });
   }, [blankCount]);
 
-  const isDirty = textWithBlanks || answers.some((answer) => answer);
+  const isDirty =
+    textWithBlanks.trim() !== "" || answers.some((answer) => answer.trim());
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
 
-  const handleAnswerChange = (index, value) => {
-    const updated = [...answers];
-    updated[index] = value;
-    setAnswers(updated);
-  };
-
-  const handleSave = () => {
-    if (!textWithBlanks.trim()) {
-      alert("Completează textul exercițiului.");
-      return;
-    }
-
-    if (blankCount < 5) {
-      alert("Acest tip de test trebuie să aibă minimum 5 spații libere.");
-      return;
-    }
-
-    if (blankCount > 30) {
-      alert("Acest tip de test poate avea maximum 30 de spații libere.");
-      return;
-    }
-
-    if (answers.some((answer) => !answer.trim())) {
-      alert("Completează răspunsul corect pentru fiecare spațiu liber.");
+  useEffect(() => {
+    if (
+      !textWithBlanks.trim() ||
+      blankCount < 5 ||
+      blankCount > 30 ||
+      answers.length !== blankCount ||
+      answers.some((answer) => !answer.trim())
+    ) {
+      onItemChange(null);
       return;
     }
 
@@ -59,8 +53,8 @@ const DragToBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
       text: answer.trim(),
     }));
 
-    onSaveItem({
-      textWithBlanks,
+    onItemChange({
+      textWithBlanks: textWithBlanks.trim(),
       parts,
       blanks: answers.map((answer, index) => ({
         id: `blank-${index}`,
@@ -70,16 +64,19 @@ const DragToBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
       })),
       options,
     });
+  }, [textWithBlanks, answers, blankCount, onItemChange]);
 
-    setTextWithBlanks("");
-    setAnswers([]);
+  const handleAnswerChange = (index, value) => {
+    const updated = [...answers];
+    updated[index] = value;
+    setAnswers(updated);
   };
 
   const previewParts = textWithBlanks.split("___");
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>Configurează exercițiul unic</h4>
 
       <label>Text cu spații libere</label>
       <textarea
@@ -131,8 +128,6 @@ const DragToBlanksExerciseForm = ({ onSaveItem, onDirtyChange }) => {
           ))}
         </>
       )}
-
-      <button onClick={handleSave}>Salvează exercițiul</button>
     </div>
   );
 };

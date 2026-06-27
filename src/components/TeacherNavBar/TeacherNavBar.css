@@ -1,0 +1,69 @@
+.teacher-navbar {
+  max-width: 1000px;
+  margin: 0 auto 24px;
+}
+
+.teacher-account-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #4b3928;
+  font-size: 0.92rem;
+}
+
+.teacher-admin-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #d9e4ee;
+  color: #3f5265;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.teacher-profile-link,
+.teacher-logout-small {
+  padding: 4px 9px;
+  border: 1px solid #b8c2cc;
+  background: white;
+  color: #5c6f82;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.teacher-nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.teacher-nav-left,
+.teacher-nav-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.teacher-nav-bar button {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 9px;
+  background: #5b6f86;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teacher-nav-bar button:hover {
+  background: #4e6176;
+}
+
+.teacher-nav-bar .danger-button {
+  background: #8a4f4f;
+}
+
+.teacher-nav-bar .danger-button:hover {
+  background: #743f3f;
+}

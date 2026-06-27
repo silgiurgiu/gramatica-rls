@@ -1,43 +1,50 @@
 import React, { useEffect, useState } from "react";
 import "./ExerciseForms.css";
 
-const SelectionExerciseForm = ({ onSaveItem, onDirtyChange, optionCount }) => {
-  const [statement, setStatement] = useState("");
-  const [options, setOptions] = useState(Array(optionCount).fill(""));
-  const [correctAnswer, setCorrectAnswer] = useState("");
+const SelectionExerciseForm = ({
+  optionCount = 3,
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează exercițiul",
+}) => {
+  const [statement, setStatement] = useState(initialData?.statement || "");
+  const [options, setOptions] = useState(
+    initialData?.options || Array(optionCount).fill(""),
+  );
+  const [correctAnswer, setCorrectAnswer] = useState(
+    initialData?.correctAnswer || "",
+  );
 
   useEffect(() => {
-    setOptions(Array(optionCount).fill(""));
-    setCorrectAnswer("");
-  }, [optionCount]);
+    if (!initialData) {
+      setOptions(Array(optionCount).fill(""));
+    }
+  }, [optionCount, initialData]);
 
   const isDirty =
-    statement || options.some((option) => option) || correctAnswer;
+    statement !== (initialData?.statement || "") ||
+    correctAnswer !== (initialData?.correctAnswer || "") ||
+    JSON.stringify(options) !== JSON.stringify(initialData?.options || []);
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
   }, [isDirty, onDirtyChange]);
 
   const handleOptionChange = (index, value) => {
-    const updatedOptions = [...options];
-    updatedOptions[index] = value;
-    setOptions(updatedOptions);
-
-    if (correctAnswer === options[index]) {
-      setCorrectAnswer("");
-    }
+    const updated = [...options];
+    updated[index] = value;
+    setOptions(updated);
   };
 
   const handleSave = () => {
-    const cleanOptions = options.map((option) => option.trim());
-
     if (!statement.trim()) {
       alert("Completează enunțul exercițiului.");
       return;
     }
 
-    if (cleanOptions.some((option) => option === "")) {
-      alert(`Completează toate cele ${optionCount} variante de răspuns.`);
+    if (options.some((option) => !option.trim())) {
+      alert("Completează toate variantele de răspuns.");
       return;
     }
 
@@ -48,37 +55,41 @@ const SelectionExerciseForm = ({ onSaveItem, onDirtyChange, optionCount }) => {
 
     onSaveItem({
       statement: statement.trim(),
-      options: cleanOptions,
+      options: options.map((option) => option.trim()),
       correctAnswer,
     });
 
-    setStatement("");
-    setOptions(Array(optionCount).fill(""));
-    setCorrectAnswer("");
+    if (!initialData) {
+      setStatement("");
+      setOptions(Array(optionCount).fill(""));
+      setCorrectAnswer("");
+    }
   };
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă exercițiu în test</h4>
+      <h4>
+        {initialData ? "Editează exercițiul" : "Adaugă exercițiu în test"}
+      </h4>
 
       <label>Enunț</label>
       <textarea
         value={statement}
         onChange={(e) => setStatement(e.target.value)}
-        placeholder="Ex: Alege forma corectă."
+        placeholder="Ex: Alege varianta corectă."
         rows="3"
       />
 
+      <label>Variante de răspuns</label>
+
       {options.map((option, index) => (
-        <div key={index}>
-          <label>Varianta {index + 1}</label>
-          <input
-            type="text"
-            value={option}
-            onChange={(e) => handleOptionChange(index, e.target.value)}
-            placeholder={`Varianta ${index + 1}`}
-          />
-        </div>
+        <input
+          key={index}
+          type="text"
+          value={option}
+          onChange={(e) => handleOptionChange(index, e.target.value)}
+          placeholder={`Varianta ${index + 1}`}
+        />
       ))}
 
       <label>Răspuns corect</label>
@@ -90,17 +101,14 @@ const SelectionExerciseForm = ({ onSaveItem, onDirtyChange, optionCount }) => {
           Alege răspunsul corect
         </option>
 
-        {options
-          .map((option) => option.trim())
-          .filter((option) => option !== "")
-          .map((option, index) => (
-            <option key={index} value={option}>
-              {option}
-            </option>
-          ))}
+        {options.map((option, index) => (
+          <option key={index} value={option} disabled={!option.trim()}>
+            {option || `Varianta ${index + 1}`}
+          </option>
+        ))}
       </select>
 
-      <button onClick={handleSave}>Salvează exercițiul</button>
+      <button onClick={handleSave}>{submitLabel}</button>
     </div>
   );
 };

@@ -1,0 +1,97 @@
+.teachers-public-page {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.teachers-public-page h1 {
+  text-align: center;
+  color: #4b3928;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.teachers-public-intro {
+  max-width: 720px;
+  margin: 0 auto 28px;
+  text-align: center;
+  color: #6f5a43;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.teachers-public-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.teacher-public-card {
+  text-align: left;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #d8bd96;
+  background: #f8f0e4;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.teacher-public-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(75, 57, 40, 0.15);
+}
+
+.teacher-public-card.highlighted {
+  border: 3px solid #7b6042;
+  background: #fff8ee;
+  box-shadow: 0 8px 20px rgba(75, 57, 40, 0.2);
+}
+
+.teacher-public-card h2 {
+  margin: 0 0 6px;
+  color: #3f5265;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.teacher-public-badge {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #d9e4ee;
+  color: #3f5265;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.teacher-public-email {
+  margin: 0 0 12px;
+  color: #6f5a43;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.teacher-public-bio {
+  margin: 0;
+  color: #4b3928;
+  line-height: 1.5;
+}
+
+.teacher-public-current {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #7b6042;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.teachers-public-message {
+  text-align: center;
+  color: #4b3928;
+  font-weight: 700;
+}

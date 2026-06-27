@@ -1,5 +1,9 @@
 .teacher-edit-page {
-  padding: 32px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #edf4f8;
+  border-radius: 18px;
 }
 
 .teacher-edit-header {
@@ -37,14 +41,28 @@
 
 .teacher-edit-card,
 .teacher-edit-items {
-  max-width: 1000px;
-  margin: 0 auto 22px;
-  padding: 18px;
-  border: 1px solid #c2cfdd;
-  border-radius: 16px;
-  background: #eef3f7;
+  background: #dfeaf2;
+  border: 1px solid #bed2e2;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 24px;
 }
 
+.teacher-edit-title {
+  text-align: center;
+  color: #3f5265;
+  font-size: 1.9rem;
+  font-weight: 600;
+  margin: 24px 0 28px;
+}
+
+.teacher-edit-item {
+  background: #ffffff;
+  border: 1px solid #bed2e2;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+}
 .teacher-edit-card label {
   display: block;
   margin-top: 12px;
@@ -137,4 +155,11 @@
 
 .teacher-edit-inline-form {
   margin-top: 14px;
+}
+.teacher-edit-title {
+  margin: 0 auto 22px;
+  text-align: center;
+  color: #3f5265;
+  font-size: 1.75rem;
+  font-weight: 600;
 }

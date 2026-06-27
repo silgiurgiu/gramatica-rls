@@ -6,8 +6,16 @@ import TestPage from "./components/TestPage";
 import TeacherTestsPage from "./components/TeacherTestsPage";
 import TeacherTestViewPage from "./components/TeacherTestViewPage";
 import TeacherEditPage from "./components/TeacherEditPage";
+import {
+  TeacherLoginPage,
+  TeacherRegisterPage,
+} from "./components/TeacherAuth";
 import { Container, Row, Col } from "react-bootstrap";
 import "./App.css";
+import AdminPanel from "./components/AdminPanel";
+import TeacherProfilePage from "./components/TeacherProfilePage";
+import TeachersPublicPage from "./components/TeachersPublicPage";
+import TeacherPublicProfilePage from "./components/TeacherPublicProfilePage";
 
 function App() {
   return (
@@ -34,20 +42,28 @@ function App() {
               path="/gram/profesor/teste/:testId"
               element={<TeacherTestViewPage />}
             />
+
             <Route
               path="/gram/profesor/edit/:testId"
               element={<TeacherEditPage />}
             />
 
+            <Route path="/profesor/login" element={<TeacherLoginPage />} />
             <Route
-              path="/gram/profesor/edit/:testId"
-              element={<TeacherPanel />}
+              path="/profesor/register"
+              element={<TeacherRegisterPage />}
             />
 
+            <Route path="/admin" element={<AdminPanel />} />
             <Route
-              path="/gram/profesor/duplicate/:testId"
-              element={<TeacherPanel />}
+              path="/profesor/profil/:teacherId"
+              element={<TeacherProfilePage />}
             />
+            <Route
+              path="/student/profesori/:teacherId"
+              element={<TeacherPublicProfilePage />}
+            />
+            <Route path="/student/profesori" element={<TeachersPublicPage />} />
           </Routes>
         </Col>
       </Row>

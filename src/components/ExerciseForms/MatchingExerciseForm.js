@@ -6,14 +6,24 @@ import "./ExerciseForms.css";
 const MAX_TEXT_LENGTH = 300;
 const MAX_IMAGE_SIZE = 0.5 * 1024 * 1024;
 
-const MatchingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
-  const [leftType, setLeftType] = useState("text");
-  const [leftText, setLeftText] = useState("");
-  const [leftImage, setLeftImage] = useState(null);
-  const [rightText, setRightText] = useState("");
+const MatchingExerciseForm = ({
+  onSaveItem,
+  onDirtyChange,
+  initialData = null,
+  submitLabel = "Salvează perechea",
+}) => {
+  const [leftType, setLeftType] = useState(initialData?.leftType || "text");
+  const [leftText, setLeftText] = useState(initialData?.leftText || "");
+  const [leftImage, setLeftImage] = useState(initialData?.leftImage || null);
+  const [rightText, setRightText] = useState(initialData?.rightText || "");
   const [isUploading, setIsUploading] = useState(false);
 
-  const isDirty = leftText || leftImage || rightText;
+  const isDirty =
+    leftType !== (initialData?.leftType || "text") ||
+    leftText !== (initialData?.leftText || "") ||
+    JSON.stringify(leftImage) !==
+      JSON.stringify(initialData?.leftImage || null) ||
+    rightText !== (initialData?.rightText || "");
 
   useEffect(() => {
     onDirtyChange(Boolean(isDirty));
@@ -78,15 +88,17 @@ const MatchingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
       rightText: rightText.trim(),
     });
 
-    setLeftType("text");
-    setLeftText("");
-    setLeftImage(null);
-    setRightText("");
+    if (!initialData) {
+      setLeftType("text");
+      setLeftText("");
+      setLeftImage(null);
+      setRightText("");
+    }
   };
 
   return (
     <div className="exercise-form">
-      <h4>Adaugă pereche în test</h4>
+      <h4>{initialData ? "Editează perechea" : "Adaugă pereche în test"}</h4>
 
       <label>Tip element în coloana A</label>
       <select
@@ -150,7 +162,7 @@ const MatchingExerciseForm = ({ onSaveItem, onDirtyChange }) => {
       {isUploading && <p>Se încarcă imaginea...</p>}
 
       <button onClick={handleSave} disabled={isUploading}>
-        Salvează perechea
+        {submitLabel}
       </button>
     </div>
   );

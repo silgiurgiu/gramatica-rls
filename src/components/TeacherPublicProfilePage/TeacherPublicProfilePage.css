@@ -1,0 +1,125 @@
+.teacher-public-profile-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.teacher-public-back-button {
+  margin-bottom: 18px;
+  border: none;
+  background: transparent;
+  color: #7b6042;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.teacher-public-profile-card,
+.teacher-public-tests-card {
+  padding: 26px;
+  border-radius: 18px;
+  background: #f8f0e4;
+  border: 1px solid #d8bd96;
+  margin-bottom: 22px;
+}
+
+.teacher-public-profile-card h1 {
+  margin: 0 0 8px;
+  color: #4b3928;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.teacher-public-profile-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #d9e4ee;
+  color: #3f5265;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.teacher-public-profile-email {
+  color: #6f5a43;
+  font-weight: 700;
+}
+
+.teacher-public-profile-card section {
+  margin-top: 24px;
+}
+
+.teacher-public-profile-card h2,
+.teacher-public-tests-card h2 {
+  color: #4b3928;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.teacher-public-profile-card p {
+  color: #4b3928;
+  line-height: 1.6;
+}
+
+.teacher-public-profile-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.teacher-public-profile-stats div {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #d8bd96;
+  text-align: center;
+}
+
+.teacher-public-profile-stats strong {
+  display: block;
+  color: #4b3928;
+  font-size: 1.8rem;
+}
+
+.teacher-public-profile-stats span {
+  color: #6f5a43;
+  font-weight: 700;
+}
+
+.teacher-public-tests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.teacher-public-tests-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  border: 1px solid #d8bd96;
+  background: white;
+  color: #4b3928;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.teacher-public-tests-list button:hover {
+  background: #f1e4d2;
+}
+
+.teacher-public-tests-list small {
+  color: #6f5a43;
+  font-weight: 800;
+}
+
+.teacher-public-profile-message {
+  max-width: 900px;
+  margin: 30px auto;
+  color: #4b3928;
+  font-weight: 700;
+}

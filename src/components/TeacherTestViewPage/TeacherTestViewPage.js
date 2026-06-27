@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { doc, getDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../../firebase";
 import "./TeacherTestViewPage.css";
+import TeacherNavBar from "../TeacherNavBar";
 
 const TeacherTestViewPage = () => {
   const navigate = useNavigate();
@@ -149,41 +150,28 @@ const TeacherTestViewPage = () => {
 
   return (
     <div className="teacher-test-view-page">
-      <div className="teacher-view-header">
-        <button
-          type="button"
-          className="teacher-view-back-button"
-          onClick={() => navigate("/gram/profesor/teste")}
-        >
-          ← Înapoi
-        </button>
+      <TeacherNavBar
+        rightActions={
+          <>
+            <button
+              type="button"
+              onClick={() => navigate(`/gram/profesor/edit/${test.id}`)}
+            >
+              Editează
+            </button>
 
-        <h1>{test.title}</h1>
+            <button
+              type="button"
+              className="danger-button"
+              onClick={handleDeleteTest}
+            >
+              Șterge test
+            </button>
+          </>
+        }
+      />
 
-        <div className="teacher-view-actions">
-          <button
-            type="button"
-            onClick={() => navigate(`/gram/profesor/edit/${test.id}`)}
-          >
-            Editează
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate(`/gram/profesor/duplicate/${test.id}`)}
-          >
-            Duplică
-          </button>
-
-          <button
-            type="button"
-            className="teacher-delete-test-button"
-            onClick={handleDeleteTest}
-          >
-            Șterge test
-          </button>
-        </div>
-      </div>
+      <h1 className="teacher-view-title">{test.title}</h1>
 
       <div className="teacher-view-card">
         <p className="teacher-view-requirement">{test.requirement}</p>

@@ -9,6 +9,12 @@ import domains from "../../data/domains";
 import sections from "../../data/sections";
 import levels from "../../data/levels";
 import exerciseTypes from "../../data/exerciseTypes";
+import { useEffect } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../../firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
+import TeacherNavBar from "../TeacherNavBar";
 
 import {
   DropdownExerciseForm,
@@ -25,6 +31,9 @@ import MediaUpload from "../MediaUpload";
 
 const TeacherPanel = () => {
   const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(null);
+  const [teacherProfile, setTeacherProfile] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [testTitle, setTestTitle] = useState("");
   const [requirement, setRequirement] = useState("");
   const [selectedDomain, setSelectedDomain] = useState("");
@@ -37,6 +46,28 @@ const TeacherPanel = () => {
   const [isCurrentItemDirty, setIsCurrentItemDirty] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [media, setMedia] = useState(null);
+  const [singleItemDraft, setSingleItemDraft] = useState(null);
+  const [readingText, setReadingText] = useState("");
+  const [showReadingTextBox, setShowReadingTextBox] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        navigate("/profesor/login");
+        return;
+      }
+
+      setCurrentUser(user);
+      const profileSnap = await getDoc(doc(db, "teachers", user.uid));
+
+      if (profileSnap.exists()) {
+        setTeacherProfile(profileSnap.data());
+      }
+      setCheckingAuth(false);
+    });
+
+    return unsubscribe;
+  }, [navigate]);
 
   const selectedDomainData = domains.find(
     (domain) => domain.id === selectedDomain,
@@ -101,9 +132,17 @@ const TeacherPanel = () => {
     setSelectionOptionCount(3);
     setMedia(null);
     setIsCurrentItemDirty(false);
+    setReadingText("");
+    setShowReadingTextBox(false);
   };
 
   const handlePublishTest = async () => {
+    const finalItems =
+      selectedType === "drag-to-blanks" || selectedType === "text-transform"
+        ? singleItemDraft
+          ? [singleItemDraft]
+          : []
+        : items;
     if (!testTitle) {
       alert("Completează titlul testului.");
       return;
@@ -135,14 +174,12 @@ const TeacherPanel = () => {
     }
 
     if (selectedType === "drag-to-blanks") {
-      if (items.length !== 1) {
-        alert(
-          "Pentru acest tip de test trebuie salvat un singur exercițiu cu 5–30 spații libere.",
-        );
+      if (finalItems.length !== 1) {
+        alert("Completează exercițiul unic cu 5–30 spații libere.");
         return;
       }
 
-      const blankCount = items[0]?.blanks?.length || 0;
+      const blankCount = finalItems[0]?.blanks?.length || 0;
 
       if (blankCount < 5 || blankCount > 30) {
         alert("Exercițiul trebuie să aibă între 5 și 30 de spații libere.");
@@ -174,7 +211,11 @@ const TeacherPanel = () => {
       }
     }
 
-    if (isCurrentItemDirty) {
+    if (
+      isCurrentItemDirty &&
+      selectedType !== "drag-to-blanks" &&
+      selectedType !== "text-transform"
+    ) {
       alert(
         "Ai un exercițiu început dar nesalvat. Salvează-l înainte de publicare.",
       );
@@ -189,9 +230,13 @@ const TeacherPanel = () => {
       levels: selectedLevels,
       type: selectedType,
       selectionOptionCount,
-      items,
+      items: finalItems,
       status: "published",
       createdAt: serverTimestamp(),
+      teacherId: currentUser.uid,
+      teacherName: teacherProfile?.name || "",
+      teacherBio: teacherProfile?.bio || "",
+      readingText,
     };
 
     try {
@@ -211,20 +256,35 @@ const TeacherPanel = () => {
   };
   const shouldShowMediaUpload =
     selectedDomain === "discurs-oral" || selectedDomain === "vocabular";
+  const shouldShowReadingText = selectedDomain === "text-scris";
 
-  return (
-    <div className="teacher-panel">
-      <div className="teacher-title-row">
-        <h1 className="teacher-title">Test nou</h1>
+  if (checkingAuth) {
+    return <p>Se verifică autentificarea...</p>;
+  }
+  if (teacherProfile?.status !== "approved") {
+    return (
+      <div className="teacher-panel">
+        <TeacherNavBar pageTitle="Test nou" showNewTestButton={false} />
+        <p>Contul tău de profesor așteaptă aprobarea administratorului.</p>
 
         <button
           type="button"
-          className="published-tests-button"
-          onClick={() => navigate("/gram/profesor/teste")}
+          onClick={async () => {
+            await signOut(auth);
+            navigate("/profesor/login");
+          }}
         >
-          Teste publicate
+          Delogare
         </button>
       </div>
+    );
+  }
+
+  return (
+    <div className="teacher-panel">
+      <TeacherNavBar showNewTestButton={false} />
+
+      <h1 className="teacher-title">Test nou</h1>
 
       <div className="teacher-form-card">
         <div className="form-group full-width">
@@ -256,6 +316,30 @@ const TeacherPanel = () => {
 
               <MediaUpload media={media} setMedia={setMedia} />
             </>
+          )}
+
+          {shouldShowReadingText && (
+            <div className="reading-text-section">
+              <button
+                type="button"
+                className="add-reading-text-button"
+                onClick={() => setShowReadingTextBox((prev) => !prev)}
+              >
+                {showReadingTextBox ? "Ascunde textul" : "Adaugă text"}
+              </button>
+
+              {showReadingTextBox && (
+                <div className="reading-text-box">
+                  <label>Text pentru citire</label>
+                  <textarea
+                    value={readingText}
+                    onChange={(e) => setReadingText(e.target.value)}
+                    placeholder="Introdu aici textul integral pentru exercițiul de citire."
+                    rows="12"
+                  />
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -324,6 +408,7 @@ const TeacherPanel = () => {
               onChange={(e) => {
                 setSelectedType(e.target.value);
                 setItems([]);
+                setSingleItemDraft(null);
                 setSelectionOptionCount(3);
                 setIsCurrentItemDirty(false);
               }}
@@ -378,7 +463,10 @@ const TeacherPanel = () => {
 
       {selectedType === "drag-to-blanks" && (
         <DragToBlanksExerciseForm
-          onSaveItem={handleSaveItem}
+          onItemChange={(item) => {
+            setSingleItemDraft(item);
+            setItems(item ? [item] : []);
+          }}
           onDirtyChange={setIsCurrentItemDirty}
         />
       )}
@@ -392,7 +480,10 @@ const TeacherPanel = () => {
 
       {selectedType === "text-transform" && (
         <TextTransformExerciseForm
-          onSaveItem={handleSaveItem}
+          onItemChange={(item) => {
+            setSingleItemDraft(item);
+            setItems(item ? [item] : []);
+          }}
           onDirtyChange={setIsCurrentItemDirty}
         />
       )}
@@ -444,96 +535,97 @@ const TeacherPanel = () => {
             </h4>
           </div>
         )}
+      {selectedType !== "drag-to-blanks" &&
+        selectedType !== "text-transform" && (
+          <div className="saved-items-panel">
+            <h4>Exerciții salvate: {items.length} / 30</h4>
 
-      <div className="saved-items-panel">
-        <h4>
-          {selectedType === "drag-to-blanks"
-            ? `Exercițiu salvat: ${items.length === 1 ? "da" : "nu"} — ${
-                items[0]?.blanks?.length || 0
-              } / 30 spații`
-            : `Exerciții salvate: ${items.length} / 30`}
-        </h4>
+            {selectedType === "drag-to-blanks" && items.length === 0 && (
+              <p>Adaugă un exercițiu cu minimum 5 spații libere.</p>
+            )}
 
-        {selectedType === "drag-to-blanks" && items.length === 0 && (
-          <p>Adaugă un exercițiu cu minimum 5 spații libere.</p>
-        )}
-
-        {selectedType === "drag-to-blanks" &&
-          items.length === 1 &&
-          items[0]?.blanks?.length < 5 && (
-            <p>
-              Mai sunt necesare {5 - items[0].blanks.length} spații libere
-              pentru publicare.
-            </p>
-          )}
-
-        {selectedType !== "drag-to-blanks" && items.length < 5 && (
-          <p>
-            Mai sunt necesare {5 - items.length} exerciții pentru publicare.
-          </p>
-        )}
-
-        {items.map((item, index) => (
-          <div key={index} className="saved-item">
-            <strong>{index + 1}.</strong>{" "}
-            {selectedType === "dropdown" && (
-              <>
-                {item.beforeText} ___ {item.afterText}
-              </>
-            )}
-            {selectedType === "fill-blanks" && (
-              <>
-                {item.beforeText} ___ {item.afterText}
-              </>
-            )}
-            {selectedType === "true-false" && (
-              <>
-                {item.statement} —{" "}
-                <em>{item.correctAnswer === "true" ? "Adevărat" : "Fals"}</em>
-              </>
-            )}
-            {selectedType === "selectie" && (
-              <>
-                {item.statement} — <em>Răspuns corect: {item.correctAnswer}</em>
-              </>
-            )}
-            {selectedType === "rephrase" && (
-              <>
-                {item.statement} —{" "}
-                <em>Variante corecte: {item.correctAnswers?.join(" / ")}</em>
-              </>
-            )}
-            {selectedType === "matching" && (
-              <>
-                {item.leftType === "text" ? item.leftText : "Imagine"} —{" "}
-                <em>{item.rightText}</em>
-              </>
-            )}
-            {selectedType === "ordering" && (
-              <>
-                {item.sentence} —{" "}
-                <em>{item.correctAnswers?.length} variante corecte</em>
-              </>
-            )}
-            {selectedType === "text-transform" && (
-              <>
-                Exercițiu unic salvat —{" "}
-                <em>{item.targets?.length} cuvinte marcate</em>
-              </>
-            )}
-            {selectedType === "drag-to-blanks" && (
-              <>
-                Exercițiu unic salvat —{" "}
-                <em>{item.blanks?.length} spații libere</em>
-                <p className="saved-item-preview">
-                  {item.textWithBlanks?.slice(0, 180)}
-                  {item.textWithBlanks?.length > 180 ? "..." : ""}
+            {selectedType === "drag-to-blanks" &&
+              items.length === 1 &&
+              items[0]?.blanks?.length < 5 && (
+                <p>
+                  Mai sunt necesare {5 - items[0].blanks.length} spații libere
+                  pentru publicare.
                 </p>
-              </>
+              )}
+
+            {selectedType !== "drag-to-blanks" && items.length < 5 && (
+              <p>
+                Mai sunt necesare {5 - items.length} exerciții pentru publicare.
+              </p>
             )}
+
+            {items.map((item, index) => (
+              <div key={index} className="saved-item">
+                <strong>{index + 1}.</strong>{" "}
+                {selectedType === "dropdown" && (
+                  <>
+                    {item.beforeText} ___ {item.afterText}
+                  </>
+                )}
+                {selectedType === "fill-blanks" && (
+                  <>
+                    {item.beforeText} ___ {item.afterText}
+                  </>
+                )}
+                {selectedType === "true-false" && (
+                  <>
+                    {item.statement} —{" "}
+                    <em>
+                      {item.correctAnswer === "true" ? "Adevărat" : "Fals"}
+                    </em>
+                  </>
+                )}
+                {selectedType === "selectie" && (
+                  <>
+                    {item.statement} —{" "}
+                    <em>Răspuns corect: {item.correctAnswer}</em>
+                  </>
+                )}
+                {selectedType === "rephrase" && (
+                  <>
+                    {item.statement} —{" "}
+                    <em>
+                      Variante corecte: {item.correctAnswers?.join(" / ")}
+                    </em>
+                  </>
+                )}
+                {selectedType === "matching" && (
+                  <>
+                    {item.leftType === "text" ? item.leftText : "Imagine"} —{" "}
+                    <em>{item.rightText}</em>
+                  </>
+                )}
+                {selectedType === "ordering" && (
+                  <>
+                    {item.sentence} —{" "}
+                    <em>{item.correctAnswers?.length} variante corecte</em>
+                  </>
+                )}
+                {selectedType === "text-transform" && (
+                  <>
+                    Exercițiu unic salvat —{" "}
+                    <em>{item.targets?.length} cuvinte marcate</em>
+                  </>
+                )}
+                {selectedType === "drag-to-blanks" && (
+                  <>
+                    Exercițiu unic salvat —{" "}
+                    <em>{item.blanks?.length} spații libere</em>
+                    <p className="saved-item-preview">
+                      {item.textWithBlanks?.slice(0, 180)}
+                      {item.textWithBlanks?.length > 180 ? "..." : ""}
+                    </p>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        )}
 
       <button
         className="publish-button"

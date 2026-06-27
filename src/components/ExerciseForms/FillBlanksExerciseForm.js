@@ -23,8 +23,8 @@ const FillBlanksExerciseForm = ({
   }, [isDirty, onDirtyChange]);
 
   const handleSave = () => {
-    if (!beforeText.trim() || !afterText.trim() || !correctAnswers.trim()) {
-      alert("Completează toate câmpurile exercițiului.");
+    if (!afterText.trim() || !correctAnswers.trim()) {
+      alert("Completează textul după spațiul liber și răspunsurile.");
       return;
     }
 
@@ -62,15 +62,7 @@ const FillBlanksExerciseForm = ({
         type="text"
         value={beforeText}
         onChange={(e) => setBeforeText(e.target.value)}
-        placeholder="Ex: Azi noi"
-      />
-
-      <label>Text după spațiul liber</label>
-      <input
-        type="text"
-        value={afterText}
-        onChange={(e) => setAfterText(e.target.value)}
-        placeholder="Ex: ciocolată."
+        placeholder="Poate rămâne gol"
       />
 
       <label>Răspunsuri corecte, separate prin virgulă</label>
@@ -81,11 +73,19 @@ const FillBlanksExerciseForm = ({
         placeholder="Ex: mâncăm, mancam"
       />
 
+      <label>Text după spațiul liber</label>
+      <input
+        type="text"
+        value={afterText}
+        onChange={(e) => setAfterText(e.target.value)}
+        placeholder="Ex: ciocolată."
+      />
+
       <div className="exercise-preview">
         <strong>Previzualizare:</strong>
         <p>
-          {beforeText || "..."} <input disabled placeholder="răspuns" />{" "}
-          {afterText || "..."}
+          {beforeText && <>{beforeText} </>}
+          <input disabled placeholder="răspuns" /> {afterText || "..."}
         </p>
       </div>
 

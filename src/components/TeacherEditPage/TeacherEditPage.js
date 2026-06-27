@@ -10,9 +10,16 @@ import {
   TrueFalseExerciseForm,
   FillBlanksExerciseForm,
   DropdownExerciseForm,
+  SelectionExerciseForm,
+  RephraseExerciseForm,
+  OrderingExerciseForm,
+  MatchingExerciseForm,
+  DragToBlanksExerciseForm,
+  TextTransformExerciseForm,
 } from "../ExerciseForms";
 
 import "./TeacherEditPage.css";
+import TeacherNavBar from "../TeacherNavBar";
 
 const TeacherEditPage = () => {
   const navigate = useNavigate();
@@ -242,26 +249,21 @@ const TeacherEditPage = () => {
 
   return (
     <div className="teacher-edit-page">
-      <div className="teacher-edit-header">
-        <button
-          type="button"
-          className="teacher-edit-back-button"
-          onClick={() => navigate(`/gram/profesor/teste/${testId}`)}
-        >
-          ← Înapoi
-        </button>
+      <TeacherNavBar
+        pageTitle="Editare test"
+        rightActions={
+          <button
+            type="button"
+            className="teacher-edit-save-button"
+            onClick={handleSaveTest}
+            disabled={isSaving}
+          >
+            {isSaving ? "Se salvează..." : "Salvează"}
+          </button>
+        }
+      />
 
-        <h1>Editează test</h1>
-
-        <button
-          type="button"
-          className="teacher-edit-save-button"
-          onClick={handleSaveTest}
-          disabled={isSaving}
-        >
-          {isSaving ? "Se salvează..." : "Salvează"}
-        </button>
-      </div>
+      <h1 className="teacher-edit-title">Editează test</h1>
 
       <div className="teacher-edit-card">
         <label>Titlu test</label>
@@ -386,6 +388,87 @@ const TeacherEditPage = () => {
             {editingItemIndex === index && test.type === "dropdown" && (
               <div className="teacher-edit-inline-form">
                 <DropdownExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "selectie" && (
+              <div className="teacher-edit-inline-form">
+                <SelectionExerciseForm
+                  optionCount={
+                    test.selectionOptionCount || item.options?.length || 3
+                  }
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "rephrase" && (
+              <div className="teacher-edit-inline-form">
+                <RephraseExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "matching" && (
+              <div className="teacher-edit-inline-form">
+                <MatchingExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "text-transform" && (
+              <div className="teacher-edit-inline-form">
+                <TextTransformExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "drag-to-blanks" && (
+              <div className="teacher-edit-inline-form">
+                <DragToBlanksExerciseForm
+                  initialData={item}
+                  submitLabel="Salvează modificările"
+                  onSaveItem={(updatedItem) =>
+                    handleUpdateItem(index, updatedItem)
+                  }
+                  onDirtyChange={setIsEditingItemDirty}
+                />
+              </div>
+            )}
+
+            {editingItemIndex === index && test.type === "ordering" && (
+              <div className="teacher-edit-inline-form">
+                <OrderingExerciseForm
                   initialData={item}
                   submitLabel="Salvează modificările"
                   onSaveItem={(updatedItem) =>
